@@ -285,7 +285,7 @@ def get_config(path):
     conf = open(path, 'rt').read()
     conf = os.path.expandvars(conf)
 
-    config = configparser.SafeConfigParser()
+    config = configparser.ConfigParser()
     if sys.version_info[0] == 2:
         from io import StringIO
         config.readfp(StringIO(unicode(conf)))
