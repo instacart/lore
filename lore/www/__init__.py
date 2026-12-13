@@ -3,6 +3,7 @@ import importlib
 import json
 import logging
 import pkgutil
+import sys
 
 
 import lore
@@ -30,10 +31,20 @@ def index():
     return 'Hello %s!' % lore.env.APP + '\n' + names
 
 
+def _is_lore_model(member):
+    if not inspect.isclass(member):
+        return False
+    # A subclass can exist only after its base module has been imported.
+    # Do not load the estimator stack just to inspect unrelated classes.
+    base_module = sys.modules.get('lore.models.base')
+    base = getattr(base_module, 'Base', None)
+    return base is not None and issubclass(member, base)
+
+
 for module_finder, module_name, _ in pkgutil.iter_modules([lore.env.APP + '/' + 'models']):
     module = importlib.import_module(lore.env.APP + '.models.' + module_name)
     for class_name, member in inspect.getmembers(module):
-        if not (inspect.isclass(member) and issubclass(member, lore.models.base.Base)):
+        if not _is_lore_model(member):
             continue
 
         qualified_name = module_name + '.' + class_name
