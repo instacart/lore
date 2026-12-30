@@ -1,7 +1,8 @@
 from __future__ import absolute_import
 
 from abc import ABCMeta, abstractmethod
-from collections import OrderedDict, Iterable
+from collections import OrderedDict
+from collections.abc import Iterable
 import gc
 import logging
 import multiprocessing
