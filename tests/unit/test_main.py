@@ -10,6 +10,27 @@ class TestImport(unittest.TestCase):
         self.assertTrue(True)
 
 
+class TestFitArgs(unittest.TestCase):
+    def test_wrapped_method_keeps_receiver_and_defaults(self):
+        from functools import wraps
+        from lore.__main__ import _get_valid_fit_args
+
+        def decorate(fn):
+            @wraps(fn)
+            def wrapper(*args, **kwargs):
+                return fn(*args, **kwargs)
+            return wrapper
+
+        class Model(object):
+            @decorate
+            def fit(self, data, epochs=2):
+                pass
+
+        spec = _get_valid_fit_args(Model().fit)
+        self.assertEqual(spec.args, ['self', 'data', 'epochs'])
+        self.assertEqual(spec.defaults, (2,))
+
+
 class TestTask(unittest.TestCase):
     def test_task(self):
         import lore.__main__

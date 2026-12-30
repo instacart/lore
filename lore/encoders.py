@@ -135,7 +135,7 @@ class Base(object):
         :param addition: uniquely identify this set of fillnas if necessary
         :return: filled data
         """
-        if series.dtype == numpy.object:
+        if series.dtype == object:
             return series
 
         return series.fillna(self.missing_value + addition).astype(self.dtype)
@@ -183,7 +183,7 @@ class Boolean(Base):
     Transforms a series of booleans into floating points suitable for
     training.
     """
-    def __init__(self, column, name=None, dtype=numpy.bool, embed_scale=1, tags=[], twin=False):
+    def __init__(self, column, name=None, dtype=bool, embed_scale=1, tags=[], twin=False):
         super(Boolean, self).__init__(column, name, dtype, embed_scale, tags, twin)
         self.missing_value = 2
 

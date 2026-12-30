@@ -410,7 +410,7 @@ def api(parsed, unknown):
 def _get_valid_fit_args(method):
     if hasattr(method, '__wrapped__'):
         return _get_valid_fit_args(method.__wrapped__)
-    return inspect.getargspec(method)
+    return inspect.getfullargspec(method)
 
 
 def _filter_private_attributes(dict):

@@ -144,6 +144,18 @@ class TestDiscrete(unittest.TestCase):
         self.assertEqual(b.tolist(), [0.0, 1.0, 1.0, 3.0, 4.0])
 
 
+class TestPassDtypes(unittest.TestCase):
+    def test_object_series_is_not_coerced(self):
+        series = pandas.Series(['value', None], dtype=object)
+        self.assertIs(lore.encoders.Pass('test').transform(series), series)
+
+    def test_numeric_series_fills_missing_values(self):
+        series = pandas.Series([1.0, numpy.nan, 3.0])
+        result = lore.encoders.Pass('test', dtype=numpy.float32).transform(series)
+        self.assertEqual(result.tolist(), [1.0, 0.0, 3.0])
+        self.assertEqual(result.dtype, numpy.dtype(numpy.float32))
+
+
 class TestBoolean(unittest.TestCase):
     def setUp(self):
         self.encoder = lore.encoders.Boolean('test')
@@ -151,6 +163,9 @@ class TestBoolean(unittest.TestCase):
     def test_cardinality(self):
         self.assertEqual(self.encoder.cardinality(), 3)
     
+    def test_default_dtype(self):
+        self.assertEqual(numpy.dtype(self.encoder.dtype), numpy.dtype(bool))
+
     def test_handles_nans(self):
         a = self.encoder.transform(pandas.DataFrame({'test': [
             0, False, 123, True, float('nan'), None, float('inf')
